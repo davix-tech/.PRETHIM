@@ -1,214 +1,93 @@
 "use client";
 
-import Link from "next/link";
 import Image from "next/image";
+import Link from "next/link";
+import { motion, useReducedMotion } from "framer-motion";
 import {
-  motion,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-  useTransform,
-} from "framer-motion";
-import { useEffect, useRef, useState } from "react";
-import {
+  Activity,
   ArrowDown,
   ArrowRight,
-  Activity,
-  Database,
-  Network,
-  Zap,
+  ArrowUpRight,
+  BrainCircuit,
+  ChartNoAxesCombined,
+  Check,
+  CircleDot,
   GitBranch,
-  type LucideIcon,
+  Layers3,
+  Network,
+  ShieldCheck,
+  Workflow,
+  Zap,
 } from "lucide-react";
 
-const COPPER = "#C97C3E";
-const MUTED = "#8C8178";
-const FONT_BODY =
-  "Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+const EASE = [0.16, 1, 0.3, 1] as const;
 
-const INFRASTRUCTURE = [
+const COLORS = {
+  bg: "#14110D",
+  surface: "#1B1712",
+  raised: "#2A241B",
+  text: "#ECE4D8",
+  muted: "#8F8676",
+  copper: "#C97C3E",
+  blue: "#7C93A6",
+  green: "#7FA382",
+};
+
+const principles = [
   {
     number: "01",
     title: "Signals",
     description:
-      "Software captures what is happening across the application in real time.",
+      "Understand what is happening across a system. Events, activity and changing conditions become meaningful inputs instead of isolated records.",
     icon: Activity,
+    color: COLORS.copper,
   },
   {
     number: "02",
     title: "Context",
     description:
-      "PRETHIM evaluates those signals against the state and conditions that surround them.",
-    icon: Database,
+      "Interpret those signals in relation to the people, history, state and constraints surrounding them. A signal matters because of its context.",
+    icon: BrainCircuit,
+    color: COLORS.blue,
   },
   {
     number: "03",
+    title: "Decisions",
+    description:
+      "Evaluate what the system should do next. Decisions are shaped by evidence, objectives and the conditions of the moment.",
+    icon: GitBranch,
+    color: COLORS.green,
+  },
+  {
+    number: "04",
     title: "Action",
     description:
-      "A decision returns to the application while the context is still relevant.",
+      "Move from understanding to useful action, then observe the outcome. The system can learn from what happened and adapt its next response.",
     icon: Zap,
+    color: COLORS.copper,
   },
 ];
-
-const TECHNOLOGIES: { name: string; icon: LucideIcon }[] = [
-  { name: "Next.js", icon: GitBranch },
-  { name: "PostgreSQL", icon: Database },
-  { name: "Redis", icon: Activity },
-  { name: "Supabase", icon: Database },
-  { name: "Vercel", icon: Zap },
-  { name: "Infrastructure", icon: Network },
-];
-
-function GridBackground() {
-  return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 opacity-[0.18]"
-      style={{
-        backgroundImage:
-          "linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px)",
-        backgroundSize: "76px 76px",
-        maskImage: "linear-gradient(to bottom, black 0%, transparent 72%)",
-        WebkitMaskImage:
-          "linear-gradient(to bottom, black 0%, transparent 72%)",
-      }}
-    />
-  );
-}
-
-function AmbientGlow() {
-  return (
-    <>
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed left-1/2 top-[-280px] z-0 h-[760px] w-[1050px] -translate-x-1/2 rounded-full blur-[160px]"
-        style={{ backgroundColor: `${COPPER}0B` }}
-      />
-
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed right-[-240px] top-[42%] z-0 h-[600px] w-[600px] rounded-full blur-[150px]"
-        style={{ backgroundColor: `${COPPER}05` }}
-      />
-    </>
-  );
-}
-
-function CursorGlow() {
-  const reduced = useReducedMotion();
-  const [moved, setMoved] = useState(false);
-
-  const x = useSpring(0, {
-    stiffness: 90,
-    damping: 32,
-    mass: 0.5,
-  });
-
-  const y = useSpring(0, {
-    stiffness: 90,
-    damping: 32,
-    mass: 0.5,
-  });
-
-  useEffect(() => {
-    if (reduced) return;
-
-    const handleMove = (event: MouseEvent) => {
-      if (!moved) setMoved(true);
-
-      x.set(event.clientX - 300);
-      y.set(event.clientY - 300);
-    };
-
-    window.addEventListener("mousemove", handleMove);
-
-    return () => window.removeEventListener("mousemove", handleMove);
-  }, [x, y, reduced, moved]);
-
-  if (reduced || !moved) return null;
-
-  return (
-    <motion.div
-      aria-hidden="true"
-      className="pointer-events-none fixed left-0 top-0 z-0 h-[600px] w-[600px] rounded-full blur-[120px]"
-      style={{
-        x,
-        y,
-        backgroundColor: `${COPPER}08`,
-      }}
-    />
-  );
-}
-
-function TechnologyStrip() {
-  const items = [...TECHNOLOGIES, ...TECHNOLOGIES];
-
-  return (
-    <section
-      aria-label="Infrastructure technologies"
-      className="relative overflow-hidden border-y border-white/[0.06] py-8"
-    >
-      <motion.div
-        className="flex w-max items-center gap-16 px-6"
-        animate={{ x: ["0%", "-50%"] }}
-        transition={{
-          duration: 34,
-          repeat: Infinity,
-          ease: "linear",
-        }}
-      >
-        {items.map((technology, index) => {
-          const Icon = technology.icon;
-
-          return (
-            <div
-              key={`${technology.name}-${index}`}
-              className="flex shrink-0 items-center gap-3 text-xs uppercase tracking-[0.14em] text-[#746A62]"
-            >
-              <Icon
-                aria-hidden="true"
-                className="h-3.5 w-3.5"
-                style={{ color: `${COPPER}CC` }}
-              />
-
-              {technology.name}
-            </div>
-          );
-        })}
-      </motion.div>
-    </section>
-  );
-}
 
 function Reveal({
   children,
   className = "",
   delay = 0,
-  direction = "up",
 }: {
   children: React.ReactNode;
   className?: string;
   delay?: number;
-  direction?: "up" | "left" | "right";
 }) {
   const reduced = useReducedMotion();
 
-  const initial =
-    direction === "left"
-      ? { opacity: 0, x: -35 }
-      : direction === "right"
-        ? { opacity: 0, x: 35 }
-        : { opacity: 0, y: 35 };
-
   return (
     <motion.div
-      initial={reduced ? { opacity: 0 } : initial}
-      whileInView={{ opacity: 1, x: 0, y: 0 }}
-      viewport={{ once: true, margin: "-100px" }}
+      initial={reduced ? { opacity: 0 } : { opacity: 0, y: 22 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.18 }}
       transition={{
-        duration: reduced ? 0.2 : 0.8,
+        duration: reduced ? 0.2 : 0.75,
         delay: reduced ? 0 : delay,
-        ease: [0.16, 1, 0.3, 1],
+        ease: EASE,
       }}
       className={className}
     >
@@ -217,650 +96,387 @@ function Reveal({
   );
 }
 
-function InfrastructureRow({
-  number,
-  title,
-  description,
-  icon: Icon,
+function Eyebrow({
+  children,
   index,
 }: {
-  number: string;
-  title: string;
-  description: string;
-  icon: LucideIcon;
+  children: React.ReactNode;
+  index?: string;
+}) {
+  return (
+    <div className="flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#8F8676]">
+      <span className="h-px w-7 bg-[#C97C3E]" />
+      {index ? <span className="text-[#C97C3E]">{index}</span> : null}
+      <span>{children}</span>
+    </div>
+  );
+}
+
+function GridBackdrop() {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 opacity-[0.24]"
+      style={{
+        backgroundImage:
+          "linear-gradient(rgba(236,228,216,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(236,228,216,0.035) 1px, transparent 1px)",
+        backgroundSize: "64px 64px",
+        maskImage: "linear-gradient(to bottom, black, transparent 88%)",
+        WebkitMaskImage: "linear-gradient(to bottom, black, transparent 88%)",
+      }}
+    />
+  );
+}
+
+function DecisionArchitecture() {
+  const nodes = [
+    { label: "LIVE SIGNALS", detail: "Events · Activity", icon: Activity, color: COLORS.copper },
+    { label: "CONTEXT", detail: "State · History", icon: Layers3, color: COLORS.blue },
+    { label: "EVALUATION", detail: "Evidence · Intent", icon: BrainCircuit, color: COLORS.green },
+    { label: "ACTION", detail: "Response · Outcome", icon: Zap, color: COLORS.copper },
+  ];
+
+  return (
+    <div className="relative overflow-hidden rounded-2xl border border-[#393126] bg-[#19150F]/90 p-5 shadow-[0_30px_100px_rgba(0,0,0,0.25)] backdrop-blur-xl sm:p-7">
+      <div className="mb-7 flex items-center justify-between border-b border-[#332B21] pb-4">
+        <div className="flex items-center gap-2.5">
+          <Network className="h-4 w-4 text-[#C97C3E]" />
+          <span className="text-[10px] font-semibold tracking-[0.15em] text-[#B9AD9D]">ADAPTIVE SYSTEM MODEL</span>
+        </div>
+        <span className="rounded-full border border-[#3C3327] px-2.5 py-1 text-[9px] tracking-wider text-[#8F8676]">OVERVIEW</span>
+      </div>
+
+      <div className="grid gap-2 sm:grid-cols-[1fr_28px_1fr_28px_1fr_28px_1fr] sm:items-center">
+        {nodes.map((node, index) => {
+          const Icon = node.icon;
+          return (
+            <div key={node.label} className="contents">
+              <div className="rounded-xl border border-[#393126] bg-[#211B14] p-3.5 sm:min-h-[126px] sm:p-4">
+                <div className="mb-5 flex h-8 w-8 items-center justify-center rounded-lg border border-[#4A3B2B] bg-[#2B2118]">
+                  <Icon className="h-4 w-4" style={{ color: node.color }} />
+                </div>
+                <p className="text-[9px] font-semibold tracking-[0.13em] text-[#D8CDBE]">{node.label}</p>
+                <p className="mt-1 text-[10px] text-[#817768]">{node.detail}</p>
+              </div>
+              {index < nodes.length - 1 ? (
+                <div className="flex justify-center py-1 text-[#6F5A43] sm:py-0">
+                  <ArrowRight className="h-4 w-4 rotate-90 sm:rotate-0" />
+                </div>
+              ) : null}
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#332B21] pt-4">
+        <span className="text-[9px] uppercase tracking-[0.14em] text-[#756B5E]">Observe → Interpret → Decide → Learn</span>
+        <span className="flex items-center gap-2 text-[9px] text-[#8F8676]"><span className="h-1.5 w-1.5 rounded-full bg-[#7FA382]" /> CONTEXT-AWARE BY DESIGN</span>
+      </div>
+    </div>
+  );
+}
+
+function PrincipleRow({
+  item,
+  index,
+}: {
+  item: (typeof principles)[number];
   index: number;
 }) {
+  const Icon = item.icon;
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 45 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-90px" }}
-      transition={{
-        duration: 0.8,
-        delay: index * 0.08,
-        ease: [0.16, 1, 0.3, 1],
-      }}
-      className="group relative border-t border-white/[0.07] py-12 sm:py-16"
-    >
-      <div className="grid gap-8 lg:grid-cols-[180px_1fr] lg:gap-12">
-        <div className="relative">
-          <span
-            aria-hidden="true"
-            className="block text-[90px] font-semibold leading-[0.72] tracking-[-0.08em] text-white/[0.045] sm:text-[120px]"
-          >
-            {number}
+    <Reveal delay={index * 0.06}>
+      <div className="group grid gap-4 border-t border-[#30291F] py-7 sm:grid-cols-[64px_1fr_1.1fr] sm:items-start sm:gap-7 sm:py-9">
+        <span className="pt-1 font-mono text-xs text-[#62594E]">{item.number}</span>
+        <div className="flex items-center gap-3">
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#393126] bg-[#1D1812]">
+            <Icon className="h-4 w-4" style={{ color: item.color }} />
           </span>
-
-          <div className="absolute left-1 top-8 flex items-center gap-2 sm:top-10">
-            <Icon
-              aria-hidden="true"
-              className="h-4 w-4 transition-transform duration-500 group-hover:translate-x-1"
-              style={{ color: COPPER }}
-            />
-
-            <span className="text-xs uppercase tracking-[0.14em] text-[#81766D]">
-              Layer
-            </span>
-          </div>
+          <h3 className="text-xl font-medium tracking-[-0.035em] text-[#ECE4D8]">{item.title}</h3>
         </div>
-
-        <div className="max-w-3xl">
-          <h3 className="text-4xl font-semibold leading-none tracking-[-0.055em] text-[#F5EFE6] sm:text-6xl">
-            {title}
-          </h3>
-
-          <p className="mt-6 max-w-2xl text-base leading-8 text-[#8B8077] sm:text-lg">
-            {description}
-          </p>
-        </div>
+        <p className="max-w-xl text-sm leading-7 text-[#8F8676]">{item.description}</p>
       </div>
-    </motion.div>
+    </Reveal>
   );
 }
 
-function ProductReveal({
-  image,
-  alt,
-  className = "",
-  priority = false,
-}: {
-  image: string;
-  alt: string;
-  className?: string;
-  priority?: boolean;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start end", "end start"],
-  });
-
-  const y = useTransform(scrollYProgress, [0, 1], [110, -60]);
-
-  const scale = useTransform(
-    scrollYProgress,
-    [0, 0.35, 0.8, 1],
-    [0.92, 1, 1, 0.97]
-  );
-
-  const rotateX = useTransform(
-    scrollYProgress,
-    [0, 0.45, 1],
-    [5, 0, -2]
-  );
-
+function RedenGlassCard() {
   return (
-    <motion.div
-      ref={ref}
-      style={{
-        y,
-        scale,
-        rotateX,
-        transformPerspective: 1600,
-      }}
-      initial={{ opacity: 0, y: 80 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-100px" }}
-      transition={{
-        duration: 1,
-        ease: [0.16, 1, 0.3, 1],
-      }}
-      className={`relative ${className}`}
-    >
-      <div
-        aria-hidden="true"
-        className="absolute -inset-10 rounded-[32px] blur-3xl"
-        style={{ backgroundColor: `${COPPER}0B` }}
-      />
-
-      <div className="relative overflow-hidden rounded-xl border border-white/[0.09] bg-[#100B08] shadow-[0_40px_120px_rgba(0,0,0,0.55)]">
-        <div className="flex h-10 items-center border-b border-white/[0.06] px-4">
-          <div className="flex gap-1.5" aria-hidden="true">
-            <span className="h-2.5 w-2.5 rounded-full bg-white/[0.10]" />
-            <span className="h-2.5 w-2.5 rounded-full bg-white/[0.07]" />
-            <span className="h-2.5 w-2.5 rounded-full bg-white/[0.05]" />
-          </div>
-
-          <div
-            aria-hidden="true"
-            className="mx-auto hidden h-5 w-48 rounded-md border border-white/[0.05] bg-white/[0.015] sm:block"
-          />
-        </div>
-
-        <Image
-          src={image}
-          alt={alt}
-          width={1600}
-          height={1000}
-          priority={priority}
-          className="block h-auto w-full"
-        />
-      </div>
-    </motion.div>
-  );
-}
-
-export default function HomePage() {
-  const heroRef = useRef<HTMLDivElement>(null);
-  const productRef = useRef<HTMLDivElement>(null);
-
-  const { scrollYProgress: heroProgress } = useScroll({
-    target: heroRef,
-    offset: ["start start", "end start"],
-  });
-
-  const heroY = useTransform(heroProgress, [0, 1], [0, -80]);
-
-  const heroScale = useTransform(
-    heroProgress,
-    [0, 1],
-    [1, 0.94]
-  );
-
-  const heroOpacity = useTransform(
-    heroProgress,
-    [0, 0.72, 1],
-    [1, 1, 0]
-  );
-
-  const { scrollYProgress: productProgress } = useScroll({
-    target: productRef,
-    offset: ["start end", "end start"],
-  });
-
-  const productY = useTransform(
-    productProgress,
-    [0, 0.45, 1],
-    [120, 0, -40]
-  );
-
-  const productRotate = useTransform(
-    productProgress,
-    [0, 0.45, 1],
-    [4, 0, -1]
-  );
-
-  return (
-    <main
-      className="min-h-screen overflow-x-hidden bg-[#090604] text-[#9C9188] selection:bg-[#C97C3E]/30 selection:text-white"
-      style={{ fontFamily: FONT_BODY }}
-    >
-      <CursorGlow />
-      <GridBackground />
-      <AmbientGlow />
-
-      <div className="relative z-10 mx-auto max-w-[1240px]">
-        {/* HEADER */}
-        <motion.header
-          initial={{ opacity: 0, y: -15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{
-            duration: 0.7,
-            ease: [0.16, 1, 0.3, 1],
-          }}
-          className="sticky top-0 z-50 border-b border-white/[0.05] bg-[#090604]/80 px-5 py-5 backdrop-blur-xl sm:px-8"
-        >
-          <div className="flex items-center justify-between">
-            <Link
-              href="/"
-              aria-label="PRETHIM home"
-              className="group flex items-center gap-3"
-            >
-              <Image
-                src="/icon.png"
-                alt=""
-                width={30}
-                height={30}
-                priority
-                className="h-[30px] w-[30px] object-contain transition-transform duration-500 group-hover:scale-105"
-              />
-
-              <span className="text-[13px] font-semibold tracking-[0.18em] text-[#F5EFE6] transition-colors group-hover:text-[#C97C3E]">
-                PRETHIM
+    <div className="relative mx-auto max-w-[1040px]">
+      <div aria-hidden="true" className="absolute -inset-10 rounded-[36px] bg-[#C97C3E]/[0.07] blur-[80px]" />
+      <div className="relative overflow-hidden rounded-[24px] border border-white/[0.13] bg-[linear-gradient(135deg,rgba(255,255,255,0.105),rgba(255,255,255,0.025)_48%,rgba(201,124,62,0.055))] p-5 shadow-[0_35px_120px_rgba(0,0,0,0.48)] backdrop-blur-2xl sm:p-9">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_5%,rgba(201,124,62,0.12),transparent_34%)]" />
+        <div className="relative">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.09] pb-5">
+            <div className="flex items-center gap-3">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#C97C3E]/30 bg-[#C97C3E]/10">
+                <CircleDot className="h-4 w-4 text-[#C97C3E]" />
               </span>
-            </Link>
-
-            <nav
-              aria-label="Primary navigation"
-              className="flex items-center gap-6"
-            >
-              <Link
-                href="/docs"
-                className="hidden text-xs text-[#756B63] transition-colors hover:text-[#F5EFE6] sm:block"
-              >
-                Documentation
-              </Link>
-
-              <Link
-                href="/reden"
-                className="group flex items-center gap-2 text-xs text-[#F5EFE6]"
-              >
-                REDEN
-
-                <ArrowRight
-                  aria-hidden="true"
-                  className="h-3 w-3 transition-transform duration-300 group-hover:translate-x-1"
-                />
-              </Link>
-            </nav>
-          </div>
-        </motion.header>
-
-        {/* HERO */}
-        <motion.section
-          ref={heroRef}
-          style={{
-            y: heroY,
-            scale: heroScale,
-            opacity: heroOpacity,
-          }}
-          className="px-5 pb-28 pt-24 sm:px-8 sm:pb-32 sm:pt-32 lg:pt-40"
-        >
-          <div className="max-w-[1000px]">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: 0.7,
-                ease: [0.16, 1, 0.3, 1],
-              }}
-              className="mb-8 flex items-center gap-4"
-            >
-              <Image
-                src="/icon.png"
-                alt=""
-                width={26}
-                height={26}
-                className="h-[26px] w-[26px] object-contain opacity-85"
-              />
-
-              <span
-                className="h-px w-12"
-                style={{ backgroundColor: COPPER }}
-              />
-
-              <span className="text-xs uppercase tracking-[0.18em] text-[#766C64]">
-                Adaptive Decision Infrastructure
-              </span>
-            </motion.div>
-
-            <motion.h1
-              initial={{ opacity: 0, y: 45 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: 1,
-                delay: 0.05,
-                ease: [0.16, 1, 0.3, 1],
-              }}
-              className="max-w-[980px] text-[3.35rem] font-semibold leading-[0.92] tracking-[-0.06em] text-[#F5EFE6] sm:text-6xl md:text-[6.6rem] lg:text-[7.4rem]"
-            >
-              Infrastructure
-              <br />
-              for software
-              <br />
-              <span style={{ color: COPPER }}>that adapts.</span>
-            </motion.h1>
-
-            <motion.div
-              initial={{ opacity: 0, y: 25 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: 0.8,
-                delay: 0.35,
-                ease: [0.16, 1, 0.3, 1],
-              }}
-              className="mt-10 flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between"
-            >
-              <p className="max-w-[540px] text-lg leading-8 text-[#8B8077] sm:text-xl">
-                PRETHIM builds the infrastructure between what is happening
-                inside an application and what that application should do
-                next.
-              </p>
-
-              <Link
-                href="#infrastructure"
-                className="group inline-flex w-fit items-center gap-3 text-xs font-medium uppercase tracking-[0.12em] text-[#F5EFE6]"
-              >
-                Discover the infrastructure
-
-                <ArrowDown
-                  aria-hidden="true"
-                  className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-y-1"
-                />
-              </Link>
-            </motion.div>
-          </div>
-        </motion.section>
-
-        {/* TECHNOLOGY STRIP */}
-        <TechnologyStrip />
-
-        {/* INFRASTRUCTURE */}
-        <section
-          id="infrastructure"
-          className="px-5 py-32 sm:px-8 sm:py-44"
-        >
-          <div className="grid gap-20 lg:grid-cols-[0.72fr_1.28fr] lg:gap-24">
-            <Reveal>
-              <div className="sticky top-32">
-                <p
-                  className="text-xs uppercase tracking-[0.18em]"
-                  style={{ color: COPPER }}
-                >
-                  The PRETHIM layer
-                </p>
-
-                <h2 className="mt-7 max-w-md text-4xl font-semibold leading-[0.98] tracking-[-0.055em] text-[#F5EFE6] sm:text-6xl">
-                  Software should respond to context.
-                </h2>
-
-                <p className="mt-7 max-w-sm text-base leading-7 text-[#756B63]">
-                  PRETHIM provides the infrastructure for applications that
-                  need to interpret changing conditions and respond
-                  accordingly.
-                </p>
+              <div>
+                <p className="text-[10px] font-semibold tracking-[0.15em] text-[#ECE4D8]">PRETHIM / PRODUCT 001</p>
+                <p className="mt-1 text-[9px] tracking-wider text-[#8F8676]">FIRST PRODUCT IN THE ECOSYSTEM</p>
               </div>
-            </Reveal>
-
-            <div>
-              {INFRASTRUCTURE.map((item, index) => (
-                <InfrastructureRow
-                  key={item.number}
-                  {...item}
-                  index={index}
-                />
-              ))}
-
-              <div className="border-t border-white/[0.07]" />
             </div>
+            <span className="rounded-full border border-[#7FA382]/25 bg-[#7FA382]/[0.08] px-3 py-1.5 text-[9px] tracking-[0.12em] text-[#A6BEA3]">INTRODUCING REDEN</span>
           </div>
-        </section>
 
-        {/* BRAND TRANSITION */}
-        <section className="relative overflow-hidden px-5 pb-32 sm:px-8 sm:pb-44">
-          <div className="absolute inset-x-5 top-0 h-px bg-gradient-to-r from-[#C97C3E]/50 via-white/[0.08] to-transparent sm:inset-x-8" />
-
-          <div className="pt-24 sm:pt-32">
-            <Reveal>
-              <div className="flex items-center gap-4">
-                <span
-                  className="h-px w-14"
-                  style={{ backgroundColor: COPPER }}
-                />
-
-                <span className="text-xs uppercase tracking-[0.18em] text-[#756B63]">
-                  First product
-                </span>
-              </div>
-            </Reveal>
-
-            <motion.div
-              initial={{ opacity: 0, y: 55 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-100px" }}
-              transition={{
-                duration: 1,
-                ease: [0.16, 1, 0.3, 1],
-              }}
-              className="mt-14"
-            >
-              <div className="mb-8">
-                <span
-                  className="text-[110px] font-semibold leading-[0.7] tracking-[-0.08em] text-white/[0.035] sm:text-[170px]"
-                  aria-hidden="true"
-                >
-                  01
-                </span>
-              </div>
-
+          <div className="grid gap-9 py-8 lg:grid-cols-[0.85fr_1.15fr] lg:items-center lg:py-10">
+            <div>
               <Image
                 src="/reden-logo.png"
                 alt="REDEN"
                 width={500}
                 height={140}
-                className="h-auto w-[250px] object-contain object-left sm:w-[390px]"
+                className="h-auto w-[190px] object-contain object-left sm:w-[245px]"
               />
-
-              <div className="mt-8 max-w-3xl">
-                <h2 className="text-3xl font-semibold leading-tight tracking-[-0.045em] text-[#F5EFE6] sm:text-5xl">
-                  Revenue Decision Engine
-                </h2>
-
-                <p className="mt-6 max-w-2xl text-lg leading-8 text-[#8C8178] sm:text-xl">
-                  The decision layer for applications that need to turn live
-                  signals into meaningful action.
-                </p>
-              </div>
-            </motion.div>
-          </div>
-        </section>
-
-        {/* REDEN INTRO */}
-        <section
-          id="reden"
-          className="relative px-5 pb-24 sm:px-8 sm:pb-32"
-        >
-          <div className="grid gap-16 lg:grid-cols-[0.75fr_1.25fr] lg:gap-24">
-            <Reveal direction="left">
-              <div>
-                <p
-                  className="text-xs uppercase tracking-[0.18em]"
-                  style={{ color: COPPER }}
-                >
-                  PRETHIM / REDEN
-                </p>
-
-                <h2 className="mt-7 max-w-lg text-4xl font-semibold leading-[0.98] tracking-[-0.055em] text-[#F5EFE6] sm:text-6xl">
-                  From live signals to a decision.
-                </h2>
-              </div>
-            </Reveal>
-
-            <Reveal delay={0.1}>
-              <div>
-                <p className="max-w-2xl text-xl leading-9 text-[#9B9087] sm:text-2xl">
-                  REDEN evaluates application context and determines what
-                  should happen next.
-                </p>
-
-                <p className="mt-7 max-w-xl text-base leading-8 text-[#70665E]">
-                  Built on PRETHIM&apos;s adaptive infrastructure, REDEN gives
-                  applications a decision layer that can operate while the
-                  user is still in the session.
-                </p>
-
-                <Link
-                  href="/reden"
-                  aria-label="Explore REDEN, the Revenue Decision Engine"
-                  className="group mt-9 inline-flex items-center gap-3 text-xs font-medium uppercase tracking-[0.12em] text-[#F5EFE6]"
-                >
-                  Explore REDEN
-
-                  <ArrowRight
-                    aria-hidden="true"
-                    className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1"
-                  />
-                </Link>
-              </div>
-            </Reveal>
-          </div>
-        </section>
-
-        {/* REDEN SCREENSHOT 1 */}
-        <section className="overflow-hidden px-5 pb-36 sm:px-8 sm:pb-48">
-          <ProductReveal
-            image="/reden-page.png"
-            alt="REDEN dashboard showing adaptive revenue decisions"
-            priority
-            className="mx-auto max-w-[1140px]"
-          />
-        </section>
-
-        {/* REDEN STORY */}
-        <section className="px-5 pb-32 sm:px-8 sm:pb-44">
-          <div className="grid gap-16 lg:grid-cols-[1fr_0.75fr] lg:items-end lg:gap-24">
-            <Reveal>
-              <div>
-                <p
-                  className="text-xs uppercase tracking-[0.18em]"
-                  style={{ color: COPPER }}
-                >
-                  The decision layer
-                </p>
-
-                <h2 className="mt-7 max-w-3xl text-4xl font-semibold leading-[0.96] tracking-[-0.055em] text-[#F5EFE6] sm:text-6xl">
-                  The right response, while the context still matters.
-                </h2>
-              </div>
-            </Reveal>
-
-            <Reveal delay={0.1}>
-              <p className="max-w-md text-base leading-8 text-[#7E746C]">
-                REDEN sits close to the application layer, where signals can
-                be evaluated and decisions can influence what happens next.
+              <p className="mt-5 text-[10px] font-semibold uppercase tracking-[0.17em] text-[#C97C3E]">Adaptive commerce intelligence</p>
+              <p className="mt-4 max-w-md text-sm leading-7 text-[#B4A999]">
+                REDEN is PRETHIM’s first product: an intelligent commerce layer that helps online stores understand shopper activity, interpret intent and respond with better-timed decisions.
               </p>
-            </Reveal>
-          </div>
-        </section>
-
-        {/* REDEN SCREENSHOT 2 */}
-        <section
-          ref={productRef}
-          className="relative overflow-hidden px-5 pb-36 sm:px-8 sm:pb-48"
-        >
-          <motion.div
-            style={{
-              y: productY,
-              rotateX: productRotate,
-              transformPerspective: 1600,
-            }}
-            initial={{ opacity: 0, y: 100 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{
-              duration: 1,
-              ease: [0.16, 1, 0.3, 1],
-            }}
-            className="relative mx-auto max-w-[1140px]"
-          >
-            <div
-              aria-hidden="true"
-              className="absolute -inset-16 rounded-full blur-[110px]"
-              style={{ backgroundColor: `${COPPER}08` }}
-            />
-
-            <div className="relative overflow-hidden rounded-xl border border-white/[0.09] bg-[#100B08] shadow-[0_50px_140px_rgba(0,0,0,0.6)]">
-              <Image
-                src="/reden-page2.png"
-                alt="REDEN product interface"
-                width={1600}
-                height={1000}
-                className="block h-auto w-full"
-              />
+              <Link href="/reden" className="group mt-7 inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.13em] text-[#ECE4D8] transition-colors hover:text-[#C97C3E]">
+                Explore REDEN <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </Link>
             </div>
-          </motion.div>
-        </section>
 
-        {/* REDEN CTA */}
-        <section className="px-5 pb-36 sm:px-8 sm:pb-48">
-          <div className="border-t border-white/[0.07] pt-20 sm:pt-28">
-            <div className="grid gap-12 lg:grid-cols-[1fr_auto] lg:items-end">
-              <Reveal>
-                <div>
-                  <Image
-                    src="/reden-logo.png"
-                    alt="REDEN"
-                    width={500}
-                    height={140}
-                    className="h-auto w-[210px] object-contain object-left sm:w-[280px]"
-                  />
-
-                  <h2 className="mt-8 max-w-2xl text-4xl font-semibold leading-[0.98] tracking-[-0.055em] text-[#F5EFE6] sm:text-6xl">
-                    The decision engine built on PRETHIM.
-                  </h2>
+            <div className="rounded-2xl border border-white/[0.09] bg-[#15110D]/75 p-4 backdrop-blur-xl sm:p-5">
+              <div className="flex items-center justify-between">
+                <span className="text-[9px] font-semibold tracking-[0.14em] text-[#A99E8E]">COMMERCE INTELLIGENCE</span>
+                <span className="flex items-center gap-1.5 text-[9px] text-[#7FA382]"><span className="h-1.5 w-1.5 rounded-full bg-[#7FA382]" /> ACTIVE LAYER</span>
+              </div>
+              <div className="mt-5 grid grid-cols-3 gap-2">
+                {[
+                  { label: "SIGNALS", value: "Activity", icon: Activity },
+                  { label: "INTENT", value: "Context", icon: BrainCircuit },
+                  { label: "RESPONSE", value: "Action", icon: Zap },
+                ].map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <div key={item.label} className="rounded-xl border border-[#393126] bg-[#211B14] p-3">
+                      <Icon className="h-4 w-4 text-[#C97C3E]" />
+                      <p className="mt-4 text-[8px] tracking-[0.12em] text-[#7E7467]">{item.label}</p>
+                      <p className="mt-1 text-xs text-[#D9CDBD]">{item.value}</p>
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="mt-3 rounded-xl border border-[#393126] bg-[#211B14] p-3.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-[9px] text-[#A99E8E]">Decision flow</span>
+                  <ChartNoAxesCombined className="h-3.5 w-3.5 text-[#C97C3E]" />
                 </div>
+                <div className="mt-4 flex h-12 items-end gap-1.5">
+                  {[28, 43, 35, 56, 45, 72, 59, 88, 65, 96, 77, 100, 70, 86, 61, 92].map((height, i) => (
+                    <span key={i} className="flex-1 rounded-t-[2px] bg-[#C97C3E]/70" style={{ height: height + "%" }} />
+                  ))}
+                </div>
+                <div className="mt-3 flex items-center gap-2 border-t border-[#393126] pt-3 text-[9px] text-[#8F8676]">
+                  <Check className="h-3 w-3 text-[#7FA382]" />
+                  From shopper signals to informed action
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function DashboardPage() {
+  const reduced = useReducedMotion();
+
+  return (
+    <main className="min-h-screen overflow-hidden bg-[#14110D] text-[#ECE4D8] selection:bg-[#C97C3E]/30 selection:text-[#ECE4D8]">
+      <div className="relative isolate">
+        <GridBackdrop />
+        <div aria-hidden="true" className="pointer-events-none absolute -top-64 left-1/2 -z-10 h-[650px] w-[900px] -translate-x-1/2 rounded-full bg-[#C97C3E]/[0.055] blur-[150px]" />
+
+        <header className="sticky top-0 z-50 border-b border-[#2A241B] bg-[#14110D]/85 backdrop-blur-2xl">
+          <div className="mx-auto flex h-[70px] max-w-[1200px] items-center justify-between px-5 sm:px-8 lg:px-10">
+            <Link href="/" aria-label="PRETHIM home" className="flex items-center gap-3">
+              <Image src="/prethim-watermark.png" alt="PRETHIM" width={150} height={42} priority className="h-auto w-[112px] object-contain object-left" />
+            </Link>
+            <nav aria-label="Primary navigation" className="flex items-center gap-5 sm:gap-8">
+              <Link href="#infrastructure" className="hidden text-xs text-[#8F8676] transition-colors hover:text-[#ECE4D8] sm:block">Infrastructure</Link>
+              <Link href="#reden" className="hidden text-xs text-[#8F8676] transition-colors hover:text-[#ECE4D8] sm:block">First product</Link>
+              <Link href="/docs" className="hidden text-xs text-[#8F8676] transition-colors hover:text-[#ECE4D8] sm:block">Documentation</Link>
+              <Link href="/reden" className="inline-flex h-9 items-center gap-2 border border-[#3A3024] px-3.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#ECE4D8] transition-colors hover:border-[#C97C3E]/60 hover:text-[#C97C3E]">
+                REDEN <ArrowUpRight className="h-3 w-3" />
+              </Link>
+            </nav>
+          </div>
+        </header>
+
+        <section className="relative mx-auto flex min-h-[calc(100svh-70px)] max-w-[1200px] items-center px-5 py-24 sm:px-8 sm:py-28 lg:px-10">
+          <div className="grid w-full items-center gap-14 lg:grid-cols-[1.08fr_0.92fr] lg:gap-12">
+            <div className="relative z-10">
+              <Reveal>
+                <Eyebrow>Adaptive Decision Infrastructure</Eyebrow>
               </Reveal>
-
-              <Reveal direction="right">
-                <Link
-                  href="/reden"
-                  aria-label="Open REDEN"
-                  className="group flex w-fit items-center gap-4 border border-white/[0.10] px-6 py-4 text-xs font-medium uppercase tracking-[0.12em] text-[#F5EFE6] transition-colors hover:border-[#C97C3E]/50 hover:text-[#C97C3E]"
-                >
-                  Open REDEN
-
-                  <ArrowRight
-                    aria-hidden="true"
-                    className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
-                  />
+              <motion.h1
+                initial={reduced ? { opacity: 0 } : { opacity: 0, y: 24 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: reduced ? 0.2 : 0.9, ease: EASE }}
+                className="mt-8 max-w-[760px] text-[3.25rem] font-semibold leading-[0.98] tracking-[-0.065em] text-[#ECE4D8] sm:text-6xl lg:text-[5.4rem]"
+              >
+                Technology should know <span className="text-[#C97C3E]">what to do next.</span>
+              </motion.h1>
+              <Reveal delay={0.12}>
+                <p className="mt-8 max-w-[520px] text-base leading-8 text-[#8F8676] sm:text-lg sm:leading-9">
+                  PRETHIM builds adaptive decision infrastructure for software — helping applications move beyond collecting information to understanding context, evaluating possibilities and taking meaningful action.
+                </p>
+              </Reveal>
+              <Reveal delay={0.2} className="mt-9 flex flex-wrap items-center gap-5">
+                <Link href="#infrastructure" className="group inline-flex h-11 items-center gap-3 bg-[#C97C3E] px-5 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#17110C] transition-colors hover:bg-[#D88A4D]">
+                  Explore our approach <ArrowDown className="h-3.5 w-3.5 transition-transform group-hover:translate-y-0.5" />
                 </Link>
+                <span className="text-[10px] tracking-[0.1em] text-[#71685D]">BUILT FOR SOFTWARE THAT ADAPTS</span>
               </Reveal>
             </div>
+
+            <Reveal delay={0.18} className="relative">
+              <div className="absolute -inset-8 rounded-full bg-[#C97C3E]/[0.045] blur-[70px]" />
+              <DecisionArchitecture />
+              <div className="mt-3 flex items-center justify-between px-1 text-[9px] tracking-[0.12em] text-[#62594E]">
+                <span>PRETHIM / DECISION MODEL</span>
+                <span>01 — 04</span>
+              </div>
+            </Reveal>
           </div>
         </section>
 
-        {/* FOOTER */}
-        <footer className="border-t border-white/[0.06] px-5 py-10 sm:px-8 sm:py-12">
-          <div className="flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <Image
-                src="/prethim-watermark.png"
-                alt="PRETHIM"
-                width={150}
-                height={42}
-                className="h-auto w-[120px] object-contain object-left opacity-90"
-              />
+        <section className="border-y border-[#2A241B] bg-[#17130F]/80">
+          <div className="mx-auto grid max-w-[1200px] gap-5 px-5 py-7 sm:grid-cols-3 sm:px-8 lg:px-10">
+            {[
+              { label: "AWARENESS", value: "Read the signals", icon: Activity },
+              { label: "UNDERSTANDING", value: "Interpret context", icon: BrainCircuit },
+              { label: "INTELLIGENCE", value: "Choose what happens next", icon: Workflow },
+            ].map((item, index) => {
+              const Icon = item.icon;
+              return (
+                <Reveal key={item.label} delay={index * 0.06}>
+                  <div className="flex items-center gap-3 sm:justify-center">
+                    <Icon className="h-4 w-4 text-[#C97C3E]" />
+                    <div>
+                      <p className="text-[9px] font-semibold tracking-[0.15em] text-[#71685D]">{item.label}</p>
+                      <p className="mt-1 text-xs text-[#C9BEAE]">{item.value}</p>
+                    </div>
+                  </div>
+                </Reveal>
+              );
+            })}
+          </div>
+        </section>
 
-              <p className="mt-4 text-xs leading-6 text-[#554D47]">
-                Infrastructure for software that adapts.
-              </p>
+        <section id="infrastructure" className="mx-auto max-w-[1200px] scroll-mt-24 px-5 py-28 sm:px-8 sm:py-36 lg:px-10 lg:py-40">
+          <div className="grid gap-14 lg:grid-cols-[0.8fr_1.2fr] lg:gap-24">
+            <Reveal>
+              <div className="lg:sticky lg:top-32">
+                <Eyebrow index="01">The infrastructure</Eyebrow>
+                <h2 className="mt-7 max-w-[480px] text-4xl font-medium leading-[1.04] tracking-[-0.05em] text-[#ECE4D8] sm:text-5xl lg:text-[3.8rem]">
+                  A decision layer between information and action.
+                </h2>
+                <p className="mt-7 max-w-md text-sm leading-8 text-[#8F8676]">
+                  Most software can record events and execute instructions. PRETHIM is focused on the layer that helps software interpret what those events mean and determine an appropriate response.
+                </p>
+              </div>
+            </Reveal>
+            <div>{principles.map((item, index) => <PrincipleRow key={item.number} item={item} index={index} />)}<div className="border-t border-[#30291F]" /></div>
+          </div>
+        </section>
+
+        <section className="border-y border-[#2A241B] bg-[#19150F]">
+          <div className="mx-auto max-w-[1200px] px-5 py-28 sm:px-8 sm:py-36 lg:px-10 lg:py-40">
+            <div className="grid gap-14 lg:grid-cols-[0.55fr_1.45fr] lg:gap-24">
+              <Reveal><Eyebrow index="02">Why PRETHIM</Eyebrow></Reveal>
+              <Reveal delay={0.08}>
+                <h2 className="max-w-[850px] text-[2.55rem] font-medium leading-[1.06] tracking-[-0.05em] text-[#ECE4D8] sm:text-5xl lg:text-[4.2rem]">
+                  The world changes. Software should be able to <span className="text-[#C97C3E]">respond intelligently.</span>
+                </h2>
+                <p className="mt-9 max-w-[660px] text-base leading-8 text-[#8F8676]">
+                  Real environments are dynamic. People change their minds, systems receive new information and conditions shift while an application is running. Fixed rules and disconnected tools can struggle to keep up.
+                </p>
+                <p className="mt-5 max-w-[660px] text-base leading-8 text-[#8F8676]">
+                  PRETHIM exists to make adaptive decision-making a practical part of technology: infrastructure that helps products interpret changing conditions, make evidence-aware decisions and improve through outcomes.
+                </p>
+              </Reveal>
             </div>
 
-            <nav
-              aria-label="Footer navigation"
-              className="flex flex-wrap items-center gap-x-7 gap-y-3 text-xs text-[#5F5650]"
-            >
-              <Link
-                href="/docs"
-                className="transition-colors hover:text-[#F5EFE6]"
-              >
-                Docs
-              </Link>
+            <div className="mt-20 grid gap-3 sm:grid-cols-3">
+              {[
+                { title: "Context over isolated data", text: "Information becomes more useful when it is understood in relation to what is happening around it.", icon: Layers3 },
+                { title: "Decisions with evidence", text: "Responses should be grounded in available signals, objectives and constraints.", icon: ShieldCheck },
+                { title: "Learning through outcomes", text: "A decision is not the end of the process. Its result can inform what happens next.", icon: ChartNoAxesCombined },
+              ].map((item, index) => {
+                const Icon = item.icon;
+                return (
+                  <Reveal key={item.title} delay={index * 0.07}>
+                    <div className="h-full border border-[#332B21] bg-[#1D1812] p-6 sm:p-7">
+                      <Icon className="h-5 w-5 text-[#C97C3E]" />
+                      <h3 className="mt-8 text-base font-medium tracking-[-0.02em] text-[#E5DCCF]">{item.title}</h3>
+                      <p className="mt-3 text-sm leading-7 text-[#8F8676]">{item.text}</p>
+                    </div>
+                  </Reveal>
+                );
+              })}
+            </div>
 
-              <Link
-                href="/privacy"
-                className="transition-colors hover:text-[#F5EFE6]"
-              >
-                Privacy
-              </Link>
+            <Reveal className="mt-20">
+              <div className="flex flex-col gap-5 border-t border-[#393126] pt-8 sm:flex-row sm:items-center sm:justify-between">
+                <p className="max-w-xl text-sm leading-7 text-[#8F8676]">One infrastructure philosophy. Room to solve different problems across technology.</p>
+                <span className="text-[9px] font-semibold tracking-[0.16em] text-[#746A5E]">ADAPTIVE DECISION INFRASTRUCTURE</span>
+              </div>
+            </Reveal>
+          </div>
+        </section>
 
-              <Link
-                href="/terms"
-                className="transition-colors hover:text-[#F5EFE6]"
-              >
-                Terms
+        <section id="reden" className="mx-auto max-w-[1200px] scroll-mt-24 px-5 py-28 sm:px-8 sm:py-36 lg:px-10 lg:py-40">
+          <Reveal className="mb-12 flex flex-wrap items-end justify-between gap-5">
+            <div>
+              <Eyebrow index="03">The first product</Eyebrow>
+              <h2 className="mt-6 text-4xl font-medium tracking-[-0.05em] text-[#ECE4D8] sm:text-5xl">The first expression of PRETHIM.</h2>
+            </div>
+            <span className="text-[9px] font-semibold tracking-[0.14em] text-[#746A5E]">PRODUCT 001 / REDEN</span>
+          </Reveal>
+          <Reveal delay={0.08}><RedenGlassCard /></Reveal>
+          <Reveal delay={0.12} className="mx-auto mt-10 grid max-w-[1040px] gap-8 sm:grid-cols-[1fr_1fr] sm:items-start">
+            <h3 className="max-w-md text-2xl font-medium leading-tight tracking-[-0.04em] text-[#ECE4D8]">Built for commerce that needs more than reports.</h3>
+            <p className="text-sm leading-8 text-[#8F8676]">
+              REDEN applies PRETHIM’s decision philosophy to digital commerce. It helps merchants understand what is happening in their stores, investigate shopper behaviour and identify useful next steps. It is the first product in a broader infrastructure vision — not the boundary of what PRETHIM can build.
+            </p>
+          </Reveal>
+        </section>
+
+        <section className="border-t border-[#2A241B] bg-[#17130F]">
+          <div className="mx-auto flex max-w-[1200px] flex-col gap-8 px-5 py-20 sm:px-8 sm:py-24 lg:flex-row lg:items-end lg:justify-between lg:px-10">
+            <Reveal>
+              <Eyebrow index="04">What comes next</Eyebrow>
+              <h2 className="mt-6 max-w-[650px] text-4xl font-medium leading-[1.04] tracking-[-0.05em] text-[#ECE4D8] sm:text-5xl">
+                REDEN is the beginning. <span className="text-[#C97C3E]">The infrastructure goes further.</span>
+              </h2>
+              <p className="mt-6 max-w-xl text-sm leading-8 text-[#8F8676]">
+                PRETHIM is being built as a foundation for products that bring adaptive decision-making into different areas of technology. More products will follow as those problems are understood and solved.
+              </p>
+            </Reveal>
+            <Reveal delay={0.1}>
+              <Link href="/docs" className="group inline-flex h-11 shrink-0 items-center gap-3 border border-[#3A3024] px-5 text-[10px] font-semibold uppercase tracking-[0.11em] text-[#ECE4D8] transition-colors hover:border-[#C97C3E]/60 hover:text-[#C97C3E]">
+                Explore PRETHIM <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
               </Link>
+            </Reveal>
+          </div>
+        </section>
+
+        <footer className="border-t border-[#2A241B]">
+          <div className="mx-auto flex max-w-[1200px] flex-col gap-7 px-5 py-9 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-10">
+            <div>
+              <Image src="/prethim-watermark.png" alt="PRETHIM" width={150} height={42} className="h-auto w-[112px] object-contain object-left" />
+              <p className="mt-3 text-[10px] tracking-wide text-[#71685D]">ADAPTIVE DECISION INFRASTRUCTURE.</p>
+            </div>
+            <nav aria-label="Footer navigation" className="flex flex-wrap gap-x-7 gap-y-3 text-xs text-[#817768]">
+              <Link href="/docs" className="transition-colors hover:text-[#ECE4D8]">Documentation</Link>
+              <Link href="/reden" className="transition-colors hover:text-[#ECE4D8]">REDEN</Link>
+              <Link href="/privacy" className="transition-colors hover:text-[#ECE4D8]">Privacy</Link>
+              <Link href="/terms" className="transition-colors hover:text-[#ECE4D8]">Terms</Link>
             </nav>
           </div>
         </footer>
