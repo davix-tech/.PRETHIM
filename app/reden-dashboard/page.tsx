@@ -509,7 +509,7 @@ export default function RedenDashboardPage() {
   const storeLabel = siteName || "Store";
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[#14110D] text-[#ECE4D8]">
+    <div className="h-[100dvh] min-h-[100dvh] overflow-hidden bg-[#090807] text-[#ECE4D8]">
       {/* =====================================================
           BACKGROUND ATMOSPHERE
       ===================================================== */}
@@ -639,7 +639,7 @@ export default function RedenDashboardPage() {
           MOBILE HEADER
       ===================================================== */}
 
-      {activeRoute === "overview" && <header className="sticky top-0 z-50 flex h-[62px] items-center justify-between border-b border-white/[0.06] bg-[#14110D]/90 px-4 backdrop-blur-xl lg:hidden">
+      {activeRoute === "overview" && <header className="sticky top-0 z-50 flex h-[62px] items-center justify-between border-b border-white/[0.06] bg-[#090807]/90 px-4 backdrop-blur-xl lg:hidden">
         <button
           type="button"
           onClick={() => navigate("overview")}
@@ -663,7 +663,7 @@ export default function RedenDashboardPage() {
           MAIN
       ===================================================== */}
 
-      <main className={["relative min-h-screen", activeRoute === "overview" ? "lg:pt-[96px]" : "h-[100dvh] min-h-0 overflow-hidden"].join(" ")}>
+      <main className={["relative", activeRoute === "overview" ? "min-h-screen lg:pt-[96px]" : "h-[100dvh] min-h-0 overflow-hidden"].join(" ")}>
         {activeRoute === "overview" && (
           <Overview
             onAsk={askQuestion}
@@ -917,7 +917,7 @@ function Intelligence({
   }, [messages, isThinking, requestError]);
 
   return (
-    <div className="relative flex h-full min-h-0 overflow-hidden">
+    <div className="relative flex h-[100dvh] min-h-0 w-full overflow-hidden bg-[#090807]">
       <aside className={["fixed inset-y-0 left-0 z-40 w-[276px] border-r border-white/[0.07] bg-[#0d0b09] p-4 transition-all duration-200 lg:sticky lg:top-0 lg:z-10 lg:block lg:h-full lg:translate-x-0", historyCollapsed ? "lg:w-[76px] lg:px-3" : "lg:w-[276px]", historyOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"].join(" ")}>
         <div className={["flex items-center", historyCollapsed ? "justify-center" : "justify-between"].join(" ")}>
           {!historyCollapsed && <div className="text-[10px] font-medium uppercase tracking-[0.15em] text-white/35">Intelligence</div>}
@@ -937,7 +937,7 @@ function Intelligence({
       </aside>
       {historyOpen && <button type="button" aria-label="Close conversation history" onClick={onToggleHistory} className="fixed inset-0 z-30 bg-black/60 lg:hidden" />}
       <section className="flex min-w-0 min-h-0 flex-1 flex-col overflow-hidden">
-        <div className="relative flex h-[76px] shrink-0 items-center justify-between border-b border-white/[0.055] bg-[#14110D]/75 px-4 backdrop-blur-2xl md:px-8">
+        <div className="fixed inset-x-0 top-0 z-30 flex h-[68px] items-center justify-between border-b border-white/[0.07] bg-[#090807]/88 px-4 shadow-[0_12px_40px_rgba(0,0,0,0.28)] backdrop-blur-2xl md:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <button type="button" onClick={onBackToOverview} className="inline-flex h-10 shrink-0 items-center gap-2 rounded-xl border border-white/[0.11] bg-white/[0.055] px-3 text-[11px] font-medium text-[#E7DED2] shadow-[0_8px_28px_rgba(0,0,0,0.22)] backdrop-blur-xl transition hover:border-[#C97C3E]/35 hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C97C3E]/60" aria-label="Return to Overview"><ArrowLeft size={14} strokeWidth={1.8} /><span>Overview</span></button>
             <button type="button" onClick={onToggleHistory} className="rounded-lg border border-white/[0.07] p-2 text-white/55 hover:bg-white/[0.05] lg:hidden" aria-label="Open conversation history"><MoreHorizontal size={16} /></button>
@@ -945,17 +945,14 @@ function Intelligence({
           </div>
           <div className="ml-3 flex shrink-0 items-center gap-2 text-[10px] text-[#A99B8A]"><span className={["h-1.5 w-1.5 rounded-full", isOnline ? "bg-[#7FA382]" : "bg-white/25"].join(" ")} />{isOnline ? "Connected" : "Offline"}</div>
         </div>
-        <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-6 pt-8 md:px-8">
+        <div ref={scrollRef} className="min-h-0 h-full flex-1 overflow-y-auto overscroll-contain px-4 pb-8 pt-[88px] md:px-8 md:pb-10 md:pt-[100px]">
           {!hasConversation ? (
             <div className="mx-auto flex min-h-full w-full max-w-[760px] flex-col justify-center py-8 md:py-12">
               <div className="max-w-2xl">
                 <div className="mb-5 text-[10px] font-medium uppercase tracking-[0.19em] text-[#C97C3E]">REDEN INTELLIGENCE</div>
                 <h1 className="text-[38px] font-medium leading-[1.02] tracking-[-0.06em] text-[#ECE4D8] md:text-[54px]">Your business,<br /><span className="text-[#A99B8A]">understood.</span></h1>
                 <p className="mt-5 max-w-xl text-[14px] leading-7 text-[#B6AA9A]">Ask REDEN about performance, customer behaviour or the decisions worth making next.</p>
-                <div className="mt-8 rounded-[24px] border border-white/[0.12] bg-white/[0.045] p-2 shadow-[0_22px_70px_rgba(0,0,0,0.24)] backdrop-blur-xl transition focus-within:border-[#C97C3E]/45">
-                  <Composer input={input} setInput={setInput} onSubmit={onSubmit} isThinking={isThinking} />
-                  <div className="px-3 pb-2 pt-1 text-[10px] text-[#A99B8A]">Ask a question. REDEN will work from the evidence available.</div>
-                </div>
+                <div className="mt-8" />
                 <div className="mt-7 grid gap-3 sm:grid-cols-3">
                   {SUGGESTIONS.map((suggestion) => (
                     <button key={suggestion.title} type="button" onClick={() => onSuggestion(suggestion.question)} className="group min-h-[112px] rounded-2xl border border-white/[0.085] bg-white/[0.022] p-4 text-left transition duration-300 hover:-translate-y-0.5 hover:border-[#C97C3E]/35 hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C97C3E]/55 motion-reduce:transform-none motion-reduce:transition-none">
@@ -977,9 +974,9 @@ function Intelligence({
             </div>
           )}
         </div>
-        {hasConversation && <div className="shrink-0 border-t border-white/[0.055] bg-[#14110D]/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur-2xl lg:px-6 lg:pb-4">
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.07] bg-[#090807]/96 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 shadow-[0_-18px_55px_rgba(0,0,0,0.42)] backdrop-blur-2xl lg:px-6 lg:pb-4">
           <div className="mx-auto max-w-[760px]"><Composer input={input} setInput={setInput} onSubmit={onSubmit} isThinking={isThinking} /><div className="mt-2 text-center text-[10px] text-[#9D9182]">Answers are grounded in the store evidence currently available.</div></div>
-        </div>}
+        </div>
       </section>
     </div>
   );
@@ -1023,7 +1020,7 @@ function Composer({
 }) {
   return (
     <form onSubmit={onSubmit}>
-      <div className="group flex min-h-[66px] items-center rounded-2xl border border-white/[0.11] bg-[#1B1712]/95 px-4 shadow-[0_18px_55px_rgba(0,0,0,0.28)] transition duration-300 focus-within:border-[#C97C3E]/50">
+      <div className="group flex min-h-[66px] items-center rounded-2xl border border-white/[0.11] bg-[#12110F]/95 px-4 shadow-[0_18px_55px_rgba(0,0,0,0.28)] transition duration-300 focus-within:border-[#C97C3E]/50">
         <input
           value={input}
           onChange={(event) => setInput(event.target.value)}
