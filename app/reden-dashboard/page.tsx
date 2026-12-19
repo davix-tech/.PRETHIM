@@ -11,6 +11,7 @@ import {
 } from "react";
 import {
   Activity,
+  ArrowLeft,
   ArrowUpRight,
   BarChart3,
   Bell,
@@ -94,10 +95,9 @@ const NAV_ITEMS = [
 ];
 
 const SUGGESTIONS = [
-  "How much did I earn today?",
-  "What happened today?",
-  "Why are sales down?",
-  "What should I pay attention to?",
+  { title: "Revenue & performance", description: "Understand the numbers behind today's results.", question: "How is my store's revenue and purchase performance?" },
+  { title: "Customer behaviour", description: "Explore what shoppers are doing and signalling.", question: "What does recent customer behaviour suggest?" },
+  { title: "Opportunities & risks", description: "Identify what deserves attention next.", question: "What opportunities or risks should I pay attention to?" },
 ];
 
 /* =========================================================
@@ -509,7 +509,7 @@ export default function RedenDashboardPage() {
   const storeLabel = siteName || "Store";
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[#080706] text-white">
+    <div className="min-h-screen overflow-x-hidden bg-[#14110D] text-[#ECE4D8]">
       {/* =====================================================
           BACKGROUND ATMOSPHERE
       ===================================================== */}
@@ -530,6 +530,7 @@ export default function RedenDashboardPage() {
           FLOATING DESKTOP NAVIGATION
       ===================================================== */}
 
+{activeRoute === "overview" && (
       <div className="pointer-events-none fixed inset-x-0 top-0 z-50 hidden justify-center px-6 pt-5 lg:flex">
         <header className="pointer-events-auto flex h-[58px] w-full max-w-[1040px] items-center rounded-2xl border border-white/[0.085] bg-[#11100f]/80 px-2 shadow-[0_20px_80px_rgba(0,0,0,0.35)] backdrop-blur-2xl">
           <button
@@ -632,11 +633,13 @@ export default function RedenDashboardPage() {
         </header>
       </div>
 
+      )}
+
       {/* =====================================================
           MOBILE HEADER
       ===================================================== */}
 
-      <header className="sticky top-0 z-50 flex h-[62px] items-center justify-between border-b border-white/[0.06] bg-[#090807]/90 px-4 backdrop-blur-xl lg:hidden">
+      {activeRoute === "overview" && <header className="sticky top-0 z-50 flex h-[62px] items-center justify-between border-b border-white/[0.06] bg-[#14110D]/90 px-4 backdrop-blur-xl lg:hidden">
         <button
           type="button"
           onClick={() => navigate("overview")}
@@ -654,13 +657,13 @@ export default function RedenDashboardPage() {
         </button>
 
 
-      </header>
+      </header>}
 
       {/* =====================================================
           MAIN
       ===================================================== */}
 
-      <main className={["relative min-h-screen lg:pt-[96px]", activeRoute === "intelligence" ? "h-[calc(100dvh-138px)] min-h-0 overflow-hidden lg:h-[calc(100dvh-96px)]" : ""].join(" ")}>
+      <main className={["relative min-h-screen", activeRoute === "overview" ? "lg:pt-[96px]" : "h-[100dvh] min-h-0 overflow-hidden"].join(" ")}>
         {activeRoute === "overview" && (
           <Overview
             onAsk={askQuestion}
@@ -690,71 +693,12 @@ export default function RedenDashboardPage() {
             onSelectConversation={openConversation}
             onSubmit={handleSubmit}
             onSuggestion={askQuestion}
+            onBackToOverview={() => navigate("overview")}
           />
         )}
 
       </main>
 
-      {/* QUIET PRETHIM SIGNATURE */}
-      <div className="pointer-events-none fixed bottom-[88px] right-5 z-20 md:right-8 lg:bottom-5">
-        <Image
-          src="/prethim-watermark.png"
-          alt="PRETHIM"
-          width={700}
-          height={180}
-          className="h-auto w-[118px] object-contain opacity-[0.055] md:w-[150px]"
-        />
-      </div>
-
-      {/* =====================================================
-          MOBILE BOTTOM NAV
-      ===================================================== */}
-
-      <nav className="fixed bottom-3 left-3 right-3 z-40 rounded-2xl border border-white/[0.08] bg-[#11100f]/90 p-1.5 shadow-[0_20px_70px_rgba(0,0,0,0.45)] backdrop-blur-2xl lg:hidden">
-        <div className="flex">
-          {NAV_ITEMS.map((item) => {
-            const active = activeRoute === item.key;
-            const Icon = item.icon;
-
-            return (
-              <button
-                key={item.key}
-                type="button"
-                onClick={() => navigate(item.key)}
-                className={[
-                  "relative flex flex-1 flex-col items-center gap-1 rounded-xl py-2.5 transition",
-                  active ? "bg-white/[0.06]" : "",
-                ].join(" ")}
-              >
-                <Icon
-                  size={16}
-                  strokeWidth={1.8}
-                  className={
-                    active ? "text-[#C97C3E]" : "text-white/25"
-                  }
-                />
-
-                <span
-                  className={
-                    active
-                      ? "text-[9px] font-medium text-white/80"
-                      : "text-[9px] font-medium text-white/25"
-                  }
-                >
-                  {item.label}
-                </span>
-
-                {active && (
-                  <span
-                    className="absolute bottom-1 h-[2px] w-3 rounded-full"
-                    style={{ background: COPPER }}
-                  />
-                )}
-              </button>
-            );
-          })}
-        </div>
-      </nav>
     </div>
   );
 }
@@ -808,18 +752,18 @@ function Overview({
   ];
 
   return (
-    <div className="mx-auto w-full max-w-[1180px] px-5 pb-28 pt-8 md:px-8 md:pt-10 lg:pb-16">
+    <div className="mx-auto w-full max-w-[1180px] px-5 pb-12 pt-8 md:px-8 md:pt-10 lg:pb-16">
       <div className="mb-8">
         <div className="mb-4 flex items-center gap-3"><span className="text-[10px]" style={{ color: `${COPPER}99` }}>Today</span></div>
         <h1 className="max-w-3xl text-[38px] font-semibold leading-[0.98] tracking-[-0.06em] text-white md:text-[54px]">The business,<br /><span className="text-white/35">as REDEN sees it.</span></h1>
         <p className="mt-4 max-w-xl text-[13px] leading-6 text-white/40">A live view of visits, purchases and revenue recorded by your connected store.</p>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-2 gap-3 md:gap-4">
         <MetricCard label="Visitors" value={visitorsValue} detail="People visiting today" icon={Users} />
         <MetricCard label="Purchases" value={purchasesValue} detail="Orders recorded today" icon={TrendingUp} />
       </div>
-      <div className="mt-3">
+      <div className="mt-3 md:mt-4">
         <MetricCard label="Revenue" value={revenueValue} detail="Sales value recorded today" icon={CircleDollarSign} subdued />
       </div>
 
@@ -867,28 +811,32 @@ function MetricCard({
   subdued?: boolean;
 }) {
   return (
-    <div className={["group relative overflow-hidden rounded-3xl border p-4 transition duration-300 md:p-5", subdued ? "border-white/[0.045] bg-white/[0.008]" : "border-white/[0.07] bg-white/[0.018] hover:border-white/[0.11] hover:bg-white/[0.025]"].join(" ")}>
-      <div className="relative flex items-center justify-between">
-        <span className="text-[10px] uppercase tracking-[0.12em] text-white/30">
+    <div
+      className={[
+        "group relative overflow-hidden border transition duration-300",
+        subdued
+          ? "min-h-[142px] rounded-[26px] border-[#C97C3E]/20 bg-[linear-gradient(115deg,rgba(201,124,62,0.09),rgba(255,255,255,0.025)_55%,rgba(255,255,255,0.012))] p-5 shadow-[0_18px_55px_rgba(0,0,0,0.18)] md:min-h-[164px] md:p-7"
+          : "flex aspect-square min-w-0 flex-col justify-between rounded-[24px] border-white/[0.10] bg-white/[0.045] p-4 shadow-[0_16px_45px_rgba(0,0,0,0.20)] backdrop-blur-xl hover:border-white/[0.16] hover:bg-white/[0.06] md:rounded-[28px] md:p-6",
+      ].join(" ")}
+    >
+      <div className={["relative flex items-center justify-between gap-2", subdued ? "mb-4" : ""].join(" ")}>
+        <span className="text-[10px] font-medium uppercase tracking-[0.13em] text-[#B6AA9A] md:text-[11px]">
           {label}
         </span>
-
-        <Icon
-          size={14}
-          strokeWidth={1.7}
-          className="text-white/20 transition"
-          style={{
-            color: undefined,
-          }}
-        />
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-white/[0.07] bg-white/[0.035]">
+          <Icon size={15} strokeWidth={1.65} className="text-[#C97C3E]" />
+        </span>
       </div>
-
-      <div className={["relative mt-6 font-semibold tracking-[-0.05em]", subdued ? "text-[19px] text-white/55" : "text-[25px] text-white/90"].join(" ")}>
-        {value}
-      </div>
-
-      <div className="relative mt-1 text-[9px] text-white/20">
-        {detail}
+      <div className={subdued ? "flex flex-wrap items-end justify-between gap-3" : "min-w-0"}>
+        <div className={[
+          "relative font-semibold tracking-[-0.055em] text-[#ECE4D8] no-underline [text-decoration-line:none]",
+          subdued ? "text-[clamp(1.65rem,5vw,2.5rem)] leading-none" : "mt-3 break-words text-[clamp(1.45rem,5.8vw,2.15rem)] leading-none md:text-[2.25rem]",
+        ].join(" ")}>
+          {value}
+        </div>
+        <div className={subdued ? "text-[11px] text-[#A99B8A]" : "mt-2 text-[10px] leading-4 text-[#A99B8A]"}>
+          {detail}
+        </div>
       </div>
     </div>
   );
@@ -952,7 +900,7 @@ function Decisions() {
 function Intelligence({
   input, setInput, messages, isThinking, requestError, isOnline, hasConversation,
   conversations, activeConversationId, historyOpen, historyCollapsed, onToggleHistory,
-  onToggleCollapsed, onNewConversation, onSelectConversation, onSubmit, onSuggestion,
+  onToggleCollapsed, onNewConversation, onSelectConversation, onSubmit, onSuggestion, onBackToOverview,
 }: {
   input: string; setInput: (value: string) => void; messages: Message[]; isThinking: boolean;
   requestError: string | null; isOnline: boolean; hasConversation: boolean;
@@ -960,16 +908,17 @@ function Intelligence({
   historyCollapsed: boolean; onToggleHistory: () => void; onToggleCollapsed: () => void; onNewConversation: () => void;
   onSelectConversation: (conversation: ConversationHistory) => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void; onSuggestion: (question: string) => void;
+  onBackToOverview: () => void;
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = scrollRef.current;
-    if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }, [messages, isThinking, requestError]);
 
   return (
     <div className="relative flex h-full min-h-0 overflow-hidden">
-      <aside className={["fixed inset-y-[62px] left-0 z-40 w-[276px] border-r border-white/[0.07] bg-[#0d0b09] p-4 transition-all duration-200 lg:sticky lg:top-0 lg:z-10 lg:block lg:h-full lg:translate-x-0", historyCollapsed ? "lg:w-[76px] lg:px-3" : "lg:w-[276px]", historyOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"].join(" ")}>
+      <aside className={["fixed inset-y-0 left-0 z-40 w-[276px] border-r border-white/[0.07] bg-[#0d0b09] p-4 transition-all duration-200 lg:sticky lg:top-0 lg:z-10 lg:block lg:h-full lg:translate-x-0", historyCollapsed ? "lg:w-[76px] lg:px-3" : "lg:w-[276px]", historyOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"].join(" ")}>
         <div className={["flex items-center", historyCollapsed ? "justify-center" : "justify-between"].join(" ")}>
           {!historyCollapsed && <div className="text-[10px] font-medium uppercase tracking-[0.15em] text-white/35">Intelligence</div>}
           <button type="button" onClick={onToggleCollapsed} className="hidden rounded-lg p-2 text-white/35 transition hover:bg-white/[0.05] hover:text-white/70 lg:block" aria-label={historyCollapsed ? "Expand conversation sidebar" : "Collapse conversation sidebar"} title={historyCollapsed ? "Expand sidebar" : "Collapse sidebar"}><ChevronRight size={15} className={historyCollapsed ? "" : "rotate-180"} /></button>
@@ -988,21 +937,35 @@ function Intelligence({
       </aside>
       {historyOpen && <button type="button" aria-label="Close conversation history" onClick={onToggleHistory} className="fixed inset-0 z-30 bg-black/60 lg:hidden" />}
       <section className="flex min-w-0 min-h-0 flex-1 flex-col overflow-hidden">
-        <div className="flex h-[64px] shrink-0 items-center justify-between border-b border-white/[0.06] px-4 md:px-8">
-          <div className="flex items-center gap-3">
-            <button type="button" onClick={onToggleHistory} className="rounded-lg border border-white/[0.07] p-2 text-white/45 hover:bg-white/[0.04] lg:hidden" aria-label="Open conversation history"><MoreHorizontal size={16} /></button>
-            <div><div className="text-[12px] font-medium text-white/75">Intelligence</div><div className="mt-0.5 text-[10px] text-white/30">Business analysis, grounded in your store data</div></div>
+        <div className="relative flex h-[76px] shrink-0 items-center justify-between border-b border-white/[0.055] bg-[#14110D]/75 px-4 backdrop-blur-2xl md:px-8">
+          <div className="flex min-w-0 items-center gap-3">
+            <button type="button" onClick={onBackToOverview} className="inline-flex h-10 shrink-0 items-center gap-2 rounded-xl border border-white/[0.11] bg-white/[0.055] px-3 text-[11px] font-medium text-[#E7DED2] shadow-[0_8px_28px_rgba(0,0,0,0.22)] backdrop-blur-xl transition hover:border-[#C97C3E]/35 hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C97C3E]/60" aria-label="Return to Overview"><ArrowLeft size={14} strokeWidth={1.8} /><span>Overview</span></button>
+            <button type="button" onClick={onToggleHistory} className="rounded-lg border border-white/[0.07] p-2 text-white/55 hover:bg-white/[0.05] lg:hidden" aria-label="Open conversation history"><MoreHorizontal size={16} /></button>
+            <div className="hidden min-w-0 sm:block"><div className="text-[12px] font-medium text-[#ECE4D8]">Intelligence</div><div className="mt-0.5 text-[10px] text-[#A99B8A]">Business briefing workspace</div></div>
           </div>
-          <div className="flex items-center gap-2 text-[9px] text-white/30"><span className={["h-1.5 w-1.5 rounded-full", isOnline ? "bg-emerald-400/60" : "bg-white/20"].join(" ")} />{isOnline ? "Connected" : "Offline"}</div>
+          <div className="ml-3 flex shrink-0 items-center gap-2 text-[10px] text-[#A99B8A]"><span className={["h-1.5 w-1.5 rounded-full", isOnline ? "bg-[#7FA382]" : "bg-white/25"].join(" ")} />{isOnline ? "Connected" : "Offline"}</div>
         </div>
         <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-6 pt-8 md:px-8">
           {!hasConversation ? (
-            <div className="mx-auto flex min-h-full w-full max-w-[760px] flex-col justify-center py-8">
+            <div className="mx-auto flex min-h-full w-full max-w-[760px] flex-col justify-center py-8 md:py-12">
               <div className="max-w-2xl">
-                <h1 className="text-[34px] font-medium leading-[1.08] tracking-[-0.055em] text-white/90 md:text-[48px]">What should we<br /><span className="text-white/35">look into today?</span></h1>
-                <p className="mt-4 max-w-xl text-[13px] leading-6 text-white/35">Ask a direct question about your store. REDEN separates observed facts from interpretation and identifies where the available evidence has limits.</p>
-                <div className="mt-7 grid gap-2 sm:grid-cols-2">{SUGGESTIONS.map((suggestion) => <button key={suggestion} type="button" onClick={() => onSuggestion(suggestion)} className="rounded-xl border border-white/[0.08] bg-white/[0.025] px-4 py-3 text-left text-[11px] text-white/50 transition hover:border-[#C97C3E]/30 hover:bg-[#C97C3E]/[0.05] hover:text-white/80">{suggestion}</button>)}</div>
-                {requestError && <div role="status" className="mt-5 rounded-xl border border-white/[0.07] bg-white/[0.025] px-4 py-3 text-[11px] leading-6 text-white/45">{requestError}</div>}
+                <div className="mb-5 text-[10px] font-medium uppercase tracking-[0.19em] text-[#C97C3E]">REDEN INTELLIGENCE</div>
+                <h1 className="text-[38px] font-medium leading-[1.02] tracking-[-0.06em] text-[#ECE4D8] md:text-[54px]">Your business,<br /><span className="text-[#A99B8A]">understood.</span></h1>
+                <p className="mt-5 max-w-xl text-[14px] leading-7 text-[#B6AA9A]">Ask REDEN about performance, customer behaviour or the decisions worth making next.</p>
+                <div className="mt-8 rounded-[24px] border border-white/[0.12] bg-white/[0.045] p-2 shadow-[0_22px_70px_rgba(0,0,0,0.24)] backdrop-blur-xl transition focus-within:border-[#C97C3E]/45">
+                  <Composer input={input} setInput={setInput} onSubmit={onSubmit} isThinking={isThinking} />
+                  <div className="px-3 pb-2 pt-1 text-[10px] text-[#A99B8A]">Ask a question. REDEN will work from the evidence available.</div>
+                </div>
+                <div className="mt-7 grid gap-3 sm:grid-cols-3">
+                  {SUGGESTIONS.map((suggestion) => (
+                    <button key={suggestion.title} type="button" onClick={() => onSuggestion(suggestion.question)} className="group min-h-[112px] rounded-2xl border border-white/[0.085] bg-white/[0.022] p-4 text-left transition duration-300 hover:-translate-y-0.5 hover:border-[#C97C3E]/35 hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C97C3E]/55 motion-reduce:transform-none motion-reduce:transition-none">
+                      <span className="block text-[12px] font-medium text-[#E7DED2]">{suggestion.title}</span>
+                      <span className="mt-2 block text-[11px] leading-5 text-[#A99B8A]">{suggestion.description}</span>
+                      <span className="mt-3 block text-[10px] font-medium text-[#C97C3E]">Explore <span aria-hidden="true">→</span></span>
+                    </button>
+                  ))}
+                </div>
+                {requestError && <div role="status" className="mt-5 rounded-xl border border-white/[0.09] bg-white/[0.035] px-4 py-3 text-[12px] leading-6 text-[#D8C9B8]">{requestError}</div>}
               </div>
             </div>
           ) : (
@@ -1014,9 +977,9 @@ function Intelligence({
             </div>
           )}
         </div>
-        <div className="shrink-0 border-t border-white/[0.06] bg-[#090807]/95 px-4 py-3 backdrop-blur-2xl lg:px-6">
-          <div className="mx-auto max-w-[760px]"><Composer input={input} setInput={setInput} onSubmit={onSubmit} isThinking={isThinking} /><div className="mt-2 text-center text-[8px] text-white/20">Answers are grounded in the store evidence currently available.</div></div>
-        </div>
+        {hasConversation && <div className="shrink-0 border-t border-white/[0.055] bg-[#14110D]/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur-2xl lg:px-6 lg:pb-4">
+          <div className="mx-auto max-w-[760px]"><Composer input={input} setInput={setInput} onSubmit={onSubmit} isThinking={isThinking} /><div className="mt-2 text-center text-[10px] text-[#9D9182]">Answers are grounded in the store evidence currently available.</div></div>
+        </div>}
       </section>
     </div>
   );
@@ -1033,7 +996,11 @@ function RichAnswer({ content }: { content: string }) {
   return <div className="space-y-3 text-[14px] leading-7 text-white/75 md:text-[15px]">{lines.map((line, index) => {
     const value = line.trim();
     if (!value) return <div key={index} className="h-1" />;
-    if (/^###\s/.test(value)) return <h3 key={index} className="pt-2 text-[14px] font-semibold text-white/90">{renderInline(value.replace(/^###\s/, ""))}</h3>;
+    if (/^#{1,3}\s*(Observed|Interpretation|Recommended action)\s*:?[\s]*$/i.test(value)) {
+      const label = value.replace(/^#{1,3}\s*/, "").replace(/:$/, "");
+      return <div key={index} className="flex items-center gap-3 pt-4"><span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#C97C3E]">{label}</span><span className="h-px flex-1 bg-white/[0.09]" /></div>;
+    }
+    if (/^###\s/.test(value)) return <h3 key={index} className="pt-2 text-[14px] font-semibold text-[#ECE4D8]">{renderInline(value.replace(/^###\s/, ""))}</h3>;
     if (/^##\s/.test(value)) return <h2 key={index} className="pt-3 text-[17px] font-semibold tracking-[-0.02em] text-white/90">{renderInline(value.replace(/^##\s/, ""))}</h2>;
     if (/^#\s/.test(value)) return <h2 key={index} className="pt-3 text-[19px] font-semibold tracking-[-0.03em] text-white/90">{renderInline(value.replace(/^#\s/, ""))}</h2>;
     if (/^[-*]\s/.test(value)) return <div key={index} className="flex gap-3 pl-1"><span className="mt-[11px] h-1 w-1 shrink-0 rounded-full bg-[#C97C3E]/80" /><div className="min-w-0 flex-1">{renderInline(value.replace(/^[-*]\s/, ""))}</div></div>;
@@ -1056,14 +1023,14 @@ function Composer({
 }) {
   return (
     <form onSubmit={onSubmit}>
-      <div className="group flex min-h-[64px] items-center rounded-2xl border border-white/[0.09] bg-[#101010] px-4 shadow-[0_20px_70px_rgba(0,0,0,0.35)] transition duration-300 focus-within:border-[#C97C3E]/25">
+      <div className="group flex min-h-[66px] items-center rounded-2xl border border-white/[0.11] bg-[#1B1712]/95 px-4 shadow-[0_18px_55px_rgba(0,0,0,0.28)] transition duration-300 focus-within:border-[#C97C3E]/50">
         <input
           value={input}
           onChange={(event) => setInput(event.target.value)}
           disabled={isThinking}
-          placeholder="Ask REDEN..."
+          placeholder="Ask something about your business..."
           autoComplete="off"
-          className="min-w-0 flex-1 bg-transparent px-1 py-4 text-[13px] text-white outline-none placeholder:text-white/20 disabled:opacity-50"
+          className="min-w-0 flex-1 bg-transparent px-1 py-4 text-[14px] text-[#ECE4D8] outline-none placeholder:text-[#9D9182] disabled:opacity-50"
         />
         <button
           type="submit"
