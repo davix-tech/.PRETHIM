@@ -945,7 +945,7 @@ function Intelligence({
           </div>
           <div className="ml-3 flex shrink-0 items-center gap-2 text-[10px] text-[#A99B8A]"><span className={["h-1.5 w-1.5 rounded-full", isOnline ? "bg-[#7FA382]" : "bg-white/25"].join(" ")} />{isOnline ? "Connected" : "Offline"}</div>
         </div>
-        <div ref={scrollRef} className="min-h-0 h-full flex-1 overflow-y-auto overscroll-contain px-4 pb-8 pt-[88px] md:px-8 md:pb-10 md:pt-[100px]">
+        <div ref={scrollRef} className="min-h-0 h-full flex-1 overflow-y-auto overscroll-contain px-4 pb-[180px] pt-[88px] md:px-8 md:pb-[190px] md:pt-[100px]">
           {!hasConversation ? (
             <div className="mx-auto flex min-h-full w-full max-w-[760px] flex-col justify-center py-8 md:py-12">
               <div className="max-w-2xl">
