@@ -509,7 +509,7 @@ export default function RedenDashboardPage() {
   const storeLabel = siteName || "Store";
 
   return (
-    <div className="h-[100dvh] min-h-[100dvh] overflow-hidden bg-[#090807] text-[#ECE4D8]">
+    <div className={activeRoute === "intelligence" ? "h-[100dvh] min-h-[100dvh] overflow-hidden bg-[#090807] text-[#ECE4D8]" : "min-h-screen overflow-x-hidden bg-[#090807] text-[#ECE4D8]"}>
       {/* =====================================================
           BACKGROUND ATMOSPHERE
       ===================================================== */}
