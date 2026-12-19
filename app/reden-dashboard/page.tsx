@@ -639,12 +639,12 @@ export default function RedenDashboardPage() {
           MOBILE HEADER
       ===================================================== */}
 
-      {activeRoute === "overview" && <header className="sticky top-0 z-50 flex h-[62px] items-center justify-between border-b border-white/[0.06] bg-[#090807]/90 px-4 backdrop-blur-xl lg:hidden">
+      {activeRoute === "overview" && <header className="sticky top-0 z-50 flex h-[68px] items-center justify-between border-b border-white/[0.06] bg-[#090807]/92 px-4 backdrop-blur-2xl lg:hidden">
         <button
           type="button"
           onClick={() => navigate("overview")}
           aria-label="Go to REDEN overview"
-          className="flex items-center"
+          className="flex shrink-0 items-center"
         >
           <Image
             src="/reden-logo.png"
@@ -652,11 +652,34 @@ export default function RedenDashboardPage() {
             width={150}
             height={40}
             priority
-            className="h-auto w-[92px] object-contain"
+            className="h-auto w-[82px] object-contain"
           />
         </button>
 
+        <nav aria-label="Dashboard navigation" className="flex items-center gap-0.5 rounded-2xl border border-white/[0.09] bg-white/[0.045] p-1 shadow-[0_10px_32px_rgba(0,0,0,0.28)] backdrop-blur-2xl">
+          {NAV_ITEMS.map((item) => {
+            const active = activeRoute === item.key;
+            const Icon = item.icon;
 
+            return (
+              <button
+                key={item.key}
+                type="button"
+                onClick={() => navigate(item.key)}
+                aria-current={active ? "page" : undefined}
+                className={[
+                  "flex min-h-[38px] items-center gap-1.5 rounded-xl px-2.5 transition-colors duration-200",
+                  active
+                    ? "bg-white/[0.09] text-[#ECE4D8]"
+                    : "text-white/45 hover:bg-white/[0.045] hover:text-white/80",
+                ].join(" ")}
+              >
+                <Icon size={13} strokeWidth={1.9} className={active ? "text-[#C97C3E]" : "text-current"} />
+                <span className="text-[10px] font-medium">{item.label}</span>
+              </button>
+            );
+          })}
+        </nav>
       </header>}
 
       {/* =====================================================
