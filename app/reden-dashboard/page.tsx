@@ -913,7 +913,7 @@ function Intelligence({
   const scrollRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = scrollRef.current;
-    if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }, [messages, isThinking, requestError]);
 
   return (
@@ -958,7 +958,7 @@ function Intelligence({
                 </div>
                 <div className="mt-7 grid gap-3 sm:grid-cols-3">
                   {SUGGESTIONS.map((suggestion) => (
-                    <button key={suggestion.title} type="button" onClick={() => onSuggestion(suggestion.question)} className="group min-h-[112px] rounded-2xl border border-white/[0.085] bg-white/[0.022] p-4 text-left transition duration-300 hover:-translate-y-0.5 hover:border-[#C97C3E]/35 hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C97C3E]/55">
+                    <button key={suggestion.title} type="button" onClick={() => onSuggestion(suggestion.question)} className="group min-h-[112px] rounded-2xl border border-white/[0.085] bg-white/[0.022] p-4 text-left transition duration-300 hover:-translate-y-0.5 hover:border-[#C97C3E]/35 hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C97C3E]/55 motion-reduce:transform-none motion-reduce:transition-none">
                       <span className="block text-[12px] font-medium text-[#E7DED2]">{suggestion.title}</span>
                       <span className="mt-2 block text-[11px] leading-5 text-[#A99B8A]">{suggestion.description}</span>
                       <span className="mt-3 block text-[10px] font-medium text-[#C97C3E]">Explore <span aria-hidden="true">→</span></span>
@@ -996,7 +996,11 @@ function RichAnswer({ content }: { content: string }) {
   return <div className="space-y-3 text-[14px] leading-7 text-white/75 md:text-[15px]">{lines.map((line, index) => {
     const value = line.trim();
     if (!value) return <div key={index} className="h-1" />;
-    if (/^###\s/.test(value)) return <h3 key={index} className="pt-2 text-[14px] font-semibold text-white/90">{renderInline(value.replace(/^###\s/, ""))}</h3>;
+    if (/^#{1,3}\s*(Observed|Interpretation|Recommended action)\s*:?[\s]*$/i.test(value)) {
+      const label = value.replace(/^#{1,3}\s*/, "").replace(/:$/, "");
+      return <div key={index} className="flex items-center gap-3 pt-4"><span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#C97C3E]">{label}</span><span className="h-px flex-1 bg-white/[0.09]" /></div>;
+    }
+    if (/^###\s/.test(value)) return <h3 key={index} className="pt-2 text-[14px] font-semibold text-[#ECE4D8]">{renderInline(value.replace(/^###\s/, ""))}</h3>;
     if (/^##\s/.test(value)) return <h2 key={index} className="pt-3 text-[17px] font-semibold tracking-[-0.02em] text-white/90">{renderInline(value.replace(/^##\s/, ""))}</h2>;
     if (/^#\s/.test(value)) return <h2 key={index} className="pt-3 text-[19px] font-semibold tracking-[-0.03em] text-white/90">{renderInline(value.replace(/^#\s/, ""))}</h2>;
     if (/^[-*]\s/.test(value)) return <div key={index} className="flex gap-3 pl-1"><span className="mt-[11px] h-1 w-1 shrink-0 rounded-full bg-[#C97C3E]/80" /><div className="min-w-0 flex-1">{renderInline(value.replace(/^[-*]\s/, ""))}</div></div>;
