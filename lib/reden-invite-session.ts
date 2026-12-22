@@ -2,7 +2,7 @@ import crypto from "crypto";
 import { cookies } from "next/headers";
 
 export const REDEN_INVITE_COOKIE = "reden_owner_session";
-const SESSION_SECONDS = 60 * 60 * 24 * 30;
+const SESSION_SECONDS = 60 * 15;
 
 function secret() {
   const value = process.env.REDEN_INVITE_SESSION_SECRET || process.env.NEXTAUTH_SECRET;
