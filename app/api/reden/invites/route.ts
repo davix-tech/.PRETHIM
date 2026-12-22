@@ -15,9 +15,16 @@ type RequestBody = {
 };
 
 function hashToken(token: string) {
-  return crypto
-    .createHash("sha256")
-    .update(token)
+  return crypto.createHash("sha256").update(token).digest("hex");
+}
+
+// Stable per-store token: the raw value is derived server-side and only
+// its SHA-256 hash is persisted. Rotating the server secret revokes links.
+function createPermanentMerchantToken(connectionId: string) {
+  const secret = process.env.REDEN_INVITE_SESSION_SECRET || process.env.NEXTAUTH_SECRET;
+  if (!secret) throw new Error("Merchant access-link secret is not configured.");
+  return crypto.createHmac("sha256", secret)
+    .update("reden-merchant-access:" + connectionId)
     .digest("hex");
 }
 
@@ -87,15 +94,6 @@ export async function POST(req: Request) {
         { status: 400 }
       );
     }
-
-    const expiresInDays =
-      typeof body.expiresInDays === "number" &&
-      Number.isFinite(body.expiresInDays)
-        ? Math.min(
-            Math.max(body.expiresInDays, 1),
-            30
-          )
-        : 7;
 
     /*
      * Use the server-side service-role client for this protected
@@ -193,92 +191,65 @@ export async function POST(req: Request) {
       );
     }
 
-    /*
-     * Generate a cryptographically secure token.
-     *
-     * Only the SHA-256 hash is stored in Supabase.
-     * The raw token exists only in the returned URL.
-     */
-    const token = crypto
-      .randomBytes(32)
-      .toString("hex");
-
+    // The same merchant/store always receives the same access URL.
+    const token = createPermanentMerchantToken(connection.id);
     const tokenHash = hashToken(token);
+    const permanentExpiry = "9999-12-31T23:59:59.999Z";
 
-    const expiresAt = new Date(
-      Date.now() +
-        expiresInDays *
-          24 *
-          60 *
-          60 *
-          1000
-    ).toISOString();
-
-    /*
-     * Expire all previous unaccepted invites
-     * belonging to this storefront.
-     */
-    const { error: revokeError } =
-      await supabase
-        .from("store_invites")
-        .update({
-          expires_at: new Date().toISOString(),
-        })
-        .eq(
-          "connection_id",
-          connection.id
-        )
-        .is("accepted_at", null);
-
-    if (revokeError) {
-      console.error(
-        "[REDEN INVITE] Failed to invalidate previous invites:",
-        revokeError
-      );
-
-      return NextResponse.json(
-        {
-          ok: false,
-          error:
-            "Unable to create the invite.",
-        },
-        { status: 500 }
-      );
-    }
-
-    /*
-     * Store the hashed token.
-     */
-    const {
-      data: invite,
-      error: inviteError,
-    } = await supabase
+    // Reuse the existing permanent invitation on every resend.
+    let { data: invite, error: inviteError } = await supabase
       .from("store_invites")
-      .insert({
-        connection_id: connection.id,
-        token_hash: tokenHash,
-        created_by: email,
-        expires_at: expiresAt,
-      })
-      .select(
-        "id, expires_at, created_at"
-      )
-      .single();
+      .select("id, expires_at, created_at")
+      .eq("token_hash", tokenHash)
+      .maybeSingle();
 
     if (inviteError) {
-      console.error(
-        "[REDEN INVITE] Failed to create invite:",
-        inviteError
-      );
+      console.error("[REDEN INVITE] Failed to find permanent invite:", inviteError);
+      return NextResponse.json({ ok: false, error: "Unable to prepare the merchant access link." }, { status: 500 });
+    }
 
-      return NextResponse.json(
-        {
-          ok: false,
-          error:
-            "Unable to create the invite.",
-        },
-        { status: 500 }
-      );
+    if (invite) {
+      const { data: refreshed, error: refreshError } = await supabase
+        .from("store_invites")
+        .update({ expires_at: permanentExpiry })
+        .eq("id", invite.id)
+        .select("id, expires_at, created_at")
+        .single();
+      if (refreshError || !refreshed) {
+        console.error("[REDEN INVITE] Failed to refresh permanent invite:", refreshError);
+        return NextResponse.json({ ok: false, error: "Unable to prepare the merchant access link." }, { status: 500 });
+      }
+      invite = refreshed;
+    } else {
+      // Retire older, temporary invitations only when establishing the
+      // permanent token for this storefront for the first time.
+      const { error: revokeError } = await supabase
+        .from("store_invites")
+        .update({ expires_at: new Date().toISOString() })
+        .eq("connection_id", connection.id)
+        .is("accepted_at", null);
+
+      if (revokeError) {
+        console.error("[REDEN INVITE] Failed to retire temporary invites:", revokeError);
+        return NextResponse.json({ ok: false, error: "Unable to prepare the merchant access link." }, { status: 500 });
+      }
+
+      const { data: created, error: createError } = await supabase
+        .from("store_invites")
+        .insert({
+          connection_id: connection.id,
+          token_hash: tokenHash,
+          created_by: email,
+          expires_at: permanentExpiry,
+        })
+        .select("id, expires_at, created_at")
+        .single();
+
+      if (createError || !created) {
+        console.error("[REDEN INVITE] Failed to create permanent invite:", createError);
+        return NextResponse.json({ ok: false, error: "Unable to prepare the merchant access link." }, { status: 500 });
+      }
+      invite = created;
     }
 
     /*
@@ -298,9 +269,6 @@ export async function POST(req: Request) {
 
     const resendApiKey = process.env.RESEND_API_KEY;
     if (!resendApiKey) {
-      await supabase.from("store_invites")
-        .update({ expires_at: new Date().toISOString() })
-        .eq("id", invite.id);
       return NextResponse.json(
         { ok: false, error: "Email delivery is not configured. Please contact support." },
         { status: 503 }
@@ -346,17 +314,13 @@ export async function POST(req: Request) {
 
     if (emailError) {
       console.error("[REDEN INVITE] Access email failed:", emailError);
-      await supabase.from("store_invites")
-        .update({ expires_at: new Date().toISOString() })
-        .eq("id", invite.id);
       return NextResponse.json(
         { ok: false, error: "The client access email could not be sent. Please try again." },
         { status: 502 }
       );
     }
 
-    // Never return the access URL to the developer dashboard.
-    return NextResponse.json({ ok: true, sent: true });
+    return NextResponse.json({ ok: true, sent: true, reused: true });
   } catch (error) {
     console.error(
       "[REDEN INVITE] Unexpected error:",
@@ -475,40 +439,6 @@ export async function GET(req: Request) {
             "This invite link is invalid.",
         },
         { status: 404 }
-      );
-    }
-
-    // ---------------------------------------------------------
-    // ALREADY ACCEPTED
-    // ---------------------------------------------------------
-
-    if (invite.accepted_at) {
-      return NextResponse.json(
-        {
-          valid: false,
-          error:
-            "This invite has already been used.",
-        },
-        { status: 410 }
-      );
-    }
-
-    // ---------------------------------------------------------
-    // EXPIRED
-    // ---------------------------------------------------------
-
-    if (
-      new Date(
-        invite.expires_at
-      ).getTime() <= Date.now()
-    ) {
-      return NextResponse.json(
-        {
-          valid: false,
-          error:
-            "This invite has expired.",
-        },
-        { status: 410 }
       );
     }
 
