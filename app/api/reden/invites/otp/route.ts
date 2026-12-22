@@ -39,9 +39,8 @@ export async function POST(req: Request) {
       .select("id,connection_id,expires_at,accepted_at,reden_connections(user_email,store_name)")
       .eq("token_hash", tokenHash(token)).maybeSingle();
     if (inviteError || !invite) return NextResponse.json({ ok: false, error: "This invitation is invalid." }, { status: 404 });
-    if (invite.accepted_at || new Date(invite.expires_at).getTime() <= Date.now()) {
-      return NextResponse.json({ ok: false, error: "This invitation has expired or has already been used." }, { status: 410 });
-    }
+    // The merchant link is reusable. Each access still requires a fresh
+    // email OTP; accepted_at records initial activation, not link expiry.
     const raw = invite.reden_connections as unknown as { user_email?: string; store_name?: string } | { user_email?: string; store_name?: string }[] | null;
     const connection = Array.isArray(raw) ? raw[0] : raw;
     const email = connection?.user_email?.trim().toLowerCase() || "";
@@ -101,9 +100,12 @@ export async function POST(req: Request) {
     const { data: consumed, error: consumeError } = await db.from("store_invite_otps")
       .update({ consumed_at: now }).eq("invite_id", invite.id).is("consumed_at", null).select("invite_id").maybeSingle();
     if (consumeError || !consumed) return NextResponse.json({ ok: false, error: "This verification code has already been used." }, { status: 409 });
-    const { data: accepted, error: acceptError } = await db.from("store_invites")
-      .update({ accepted_at: now, accepted_by: email }).eq("id", invite.id).is("accepted_at", null).select("id").maybeSingle();
-    if (acceptError || !accepted) return NextResponse.json({ ok: false, error: "The invitation could not be finalized. Contact your developer." }, { status: 409 });
+    // Preserve the original activation timestamp while allowing this
+    // permanent link to authenticate the same merchant again later.
+    const { error: acceptError } = await db.from("store_invites")
+      .update({ accepted_at: now, accepted_by: email })
+      .eq("id", invite.id).is("accepted_at", null);
+    if (acceptError) throw acceptError;
 
     const identity = createRedenInviteSession(email, invite.connection_id);
     const response = NextResponse.json({ ok: true, connectionId: invite.connection_id, role: "store_owner" });
